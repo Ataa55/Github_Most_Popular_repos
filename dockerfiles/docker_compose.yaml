@@ -1,112 +1,31 @@
-
-services:
-  spark_master:
-    build: 
-      context: .
-      dockerfile: Dockerfile
-    container_name: spark_master
-    environment:
-      SPARK_MODE: master
-      SPARK_RPC_AUTHENTICATION_ENABLED: no
-      SPARK_RPC_ENCRYPTION_ENABLED: no
-      SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED: no
-      SPARK_SSL_ENABLED: no
-      SPARK_USER: spark
-    hostname: spark-service
-    command: 
-          sh -c '(/opt/bitnami/spark/sbin/start-master.sh &) &&
-                 (jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root)'
-    ports:
-      - 7070:7077 # SPARK_MASTER_PORT at localhost:7077
-      - 9090:8080 # SPARK_MASTER_WEBUI_PORT at localhost:9090
-      - 8888:8888 # Jupyter at localhost:8888
-    volumes:
-      - /home/ataa/Media/projects/Github_most_popular_repos/dockerfiles:/home/dockerfiles
-      - /home/ataa/Media/projects/Github_most_popular_repos/data:/home/data
-      - /home/ataa/Media/projects/Github_most_popular_repos/scripts:/home/scripts 
-      - /home/ataa/Media/projects/Github_most_popular_repos/jars/postgresql-42.2.18.jar:/opt/spark/jars/postgresql-42.2.18.jar
-
-    networks:
-      spark_net:
-
-  spark_worker_1:
-    image: spark_master:latest
-    container_name: spark_worker_1
-    hostname: spark-worker-1
-    command: /opt/bitnami/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-service:7077
-    depends_on: 
-      - spark_master
-    environment:
-      SPARK_MODE: worker
-      SPARK_WORKER_CORES: 1
-      SPARK_WORKER_MEMORY: 4G
-      SPARK_MASTER_URL: spark://spark-service:7077
-      SPARK_RPC_AUTHENTICATION_ENABLED: no
-      SPARK_RPC_ENCRYPTION_ENABLED: no
-      SPARK_LOCAL_STORAGE_ENCRYPTION_ENABLED: no
-      SPARK_SSL_ENABLED: no
-      SPARK_USER: spark
-    volumes:
-      - /home/ataa/Media/projects/Github_most_popular_repos/dockerfiles:/home/dockerfiles
-      - /home/ataa/Media/projects/Github_most_popular_repos/data:/home/data
-      - /home/ataa/Media/projects/Github_most_popular_repos/scripts:/home/scripts 
-
-    networks:
-      spark_net:
-
-  
-  spark_worker_2:
-    image: spark_master:latest  # bitnami/spark:3.5.0
-    container_name: spark_worker_2
-    hostname: spark-worker-2
-    command: /opt/bitnami/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-service:7077
-    depends_on: 
-      - spark_master
-    environment:
-      SPARK_MODE: worker
-      SPARK_WORKER_CORES: 1
-      SPARK_WORKER_MEMORY: 4G
-      SPARK_MASTER_URL: spark://spark-service:7077 
-
-    volumes:
-      - /home/ataa/Media/projects/Github_most_popular_repos/dockerfiles:/home/dockerfiles
-      - /home/ataa/Media/projects/Github_most_popular_repos/data:/home/data
-      - /home/ataa/Media/projects/Github_most_popular_repos/scripts:/home/scripts 
-
-
-    networks:
-      spark_net:
- 
-
-  postgres:
-    image: postgres:13
-
-    environment:
-      - POSTGRES_USER=root 
-      - POSTGRES_PASSWORD=root
-      - POSTGRES_DB=github_repos_db
-    volumes:
-      - /home/ataa/Media/projects/Github_most_popular_repos/db_data/:/var/lib/postgresql/data:rw"
-    
-    ports:
-      - "5432:5432"
-    
-    networks:
-      spark_net:
-    
-  pgadmin:
-
-    image: dpage/pgadmin4
-
-    environment:
-      - PGADMIN_DEFAULT_EMAIL=admin@admin.com
-      - PGADMIN_DEFAULT_PASSWORD=root
-      
-    ports:
-      - 80:80
-
-    networks:
-      spark_net:
-
-networks:
-  spark_net:
+[2025-08-06, 11:58:43 UTC] {local_task_job_runner.py:123} ▶ Pre task execution logs
+[2025-08-06, 11:58:44 UTC] {subprocess.py:78} INFO - Tmp dir root location: /tmp
+[2025-08-06, 11:58:44 UTC] {subprocess.py:88} INFO - Running command: ['/usr/bin/bash', '-c', 'cd /opt/***/dbt_project/cp_dbt && dbt run']
+[2025-08-06, 11:58:44 UTC] {subprocess.py:99} INFO - Output:
+[2025-08-06, 11:58:51 UTC] {subprocess.py:106} INFO - 11:58:51  Running with dbt=1.5.11
+[2025-08-06, 11:58:51 UTC] {subprocess.py:106} INFO - 11:58:51  Encountered an error:
+[2025-08-06, 11:58:51 UTC] {subprocess.py:106} INFO - Runtime Error
+[2025-08-06, 11:58:51 UTC] {subprocess.py:106} INFO -   Could not find profile named 'cp_dbt'
+[2025-08-06, 11:58:52 UTC] {subprocess.py:110} INFO - Command exited with return code 2
+[2025-08-06, 11:58:52 UTC] {taskinstance.py:3313} ERROR - Task failed with exception
+Traceback (most recent call last):
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 768, in _execute_task
+    result = _execute_callable(context=context, **execute_callable_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/taskinstance.py", line 734, in _execute_callable
+    return ExecutionCallableRunner(
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/utils/operator_helpers.py", line 252, in run
+    return self.func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/models/baseoperator.py", line 424, in wrapper
+    return func(self, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/airflow/.local/lib/python3.12/site-packages/airflow/operators/bash.py", line 276, in execute
+    raise AirflowException(
+airflow.exceptions.AirflowException: Bash command failed. The command returned a non-zero exit code 2.
+[2025-08-06, 11:58:52 UTC] {logging_mixin.py:190} INFO - Task instance in failure state
+[2025-08-06, 11:58:52 UTC] {logging_mixin.py:190} INFO - Task start:2025-08-06 11:58:44.127560+00:00 end:2025-08-06 11:58:52.958179+00:00 duration:8.830619
+[2025-08-06, 11:58:52 UTC] {logging_mixin.py:190} INFO - Task:<Task(BashOperator): run_dbt_models> dag:<DAG: cp_transformation_dag> dagrun:<DagRun cp_transformation_dag @ 2025-08-06 11:58:33.679146+00:00: dataset_triggered__2025-08-06T11:58:33.679146+00:00, state:running, queued_at: 2025-08-06 11:58:33.988690+00:00. externally triggered: False>
+[2025-08-06, 11:58:52 UTC] {logging_mixin.py:190} INFO - Failure caused by Bash command failed. The command returned a non-zero exit code 2.
+[2025-08-06, 11:58:52 UTC] {taskinstance.py:1226} INFO - Marking task as UP_FOR_RETRY. dag_id=cp_transformation_dag, task_id=run_dbt_models, run_id=dataset_triggered__2025-08-06T11:58:33.679146+00:00, execution_date=20250806T115833, start_date=20250806T115844, end_date=20250806T115852
